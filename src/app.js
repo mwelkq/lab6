@@ -4,6 +4,7 @@ const express = require('express');
 const swagger = require('./swagger');
 const healthRouter = require('./routes/health');
 const linksRouter = require('./routes/links');
+const redirectRouter = require('./routes/redirect');
 const { notFoundHandler, errorHandler } = require('./lib/errors');
 
 const app = express();
@@ -18,6 +19,8 @@ app.use('/api-docs', ...swagger);
 app.use(healthRouter);
 app.use('/api/links', linksRouter);
 
+// 3. Перехід за коротким кодом — останнім із маршрутів
+app.use(redirectRouter);
 
 // 4. Нічого не підійшло — 404; потім обробник помилок
 app.use(notFoundHandler);
