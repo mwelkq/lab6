@@ -8,8 +8,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-# Код застосунку
+# Код застосунку та специфікація API (з неї будується Swagger UI)
 COPY src ./src
+COPY openapi.yaml ./
 
 ENV NODE_ENV=production
 EXPOSE 8080
