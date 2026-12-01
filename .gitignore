@@ -1,0 +1,13 @@
+# залежності
+node_modules/
+
+# секрети: справжній .env ніколи не потрапляє в репозиторій
+.env
+.env.*
+!.env.sample
+
+# логи та службові файли
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
