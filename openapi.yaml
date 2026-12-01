@@ -118,13 +118,12 @@ paths:
           $ref: '#/components/responses/UnexpectedError'
 
   /api/links/{code}:
-    parameters:
-      - $ref: '#/components/parameters/Code'
-
     get:
       tags: [links]
       operationId: getLink
       summary: Отримати інформацію про посилання
+      parameters:
+        - $ref: '#/components/parameters/Code'
       description: Повертає дані посилання; лічильник переходів при цьому не змінюється.
       responses:
         '200':
@@ -142,6 +141,8 @@ paths:
       tags: [links]
       operationId: updateLink
       summary: Змінити оригінальну адресу
+      parameters:
+        - $ref: '#/components/parameters/Code'
       description: |
         Змінює лише цільову адресу посилання. Код, лічильник переходів і дата
         створення залишаються без змін; `updatedAt` оновлюється.
@@ -171,6 +172,8 @@ paths:
       tags: [links]
       operationId: deleteLink
       summary: Видалити посилання
+      parameters:
+        - $ref: '#/components/parameters/Code'
       responses:
         '204':
           description: Посилання видалено (тіла відповіді немає)
@@ -180,12 +183,12 @@ paths:
           $ref: '#/components/responses/UnexpectedError'
 
   /{code}:
-    parameters:
-      - $ref: '#/components/parameters/Code'
     get:
       tags: [redirect]
       operationId: followLink
       summary: Перейти за коротким посиланням
+      parameters:
+        - $ref: '#/components/parameters/Code'
       description: |
         Відповідає перенаправленням **302 Found** на оригінальну адресу та збільшує
         лічильник переходів на 1. Тимчасовий код і заголовок `Cache-Control: no-store`
