@@ -1,0 +1,184 @@
+# Лабораторна робота 6 — команди curl, згенеровані Swagger UI (Try it out -> Execute)
+# Сервіс: http://localhost:8080, документація: http://localhost:8080/api-docs
+# Порядок відповідає порядку тестування; після кожної команди вказано отриманий код стану.
+# Команди у форматі bash (як їх показує Swagger UI). У PowerShell використовуйте curl.exe.
+
+# 1. GET /health — 200 (база доступна)  =>  200
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: */*'
+
+# 2. POST /api/links — 201 (код генерує сервер)  =>  201
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://expressjs.com/en/5x/api.html"}'
+
+# 3. POST /api/links — 201 (власний alias)  =>  201
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://www.postgresql.org/docs/", "alias": "pg-docs"}'
+
+# 4. POST /api/links — 201 (ще одне посилання)  =>  201
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://nodejs.org/docs/latest/api/", "alias": "node-docs"}'
+
+# 5. POST /api/links — 201 (та сама адреса вдруге — нове посилання)  =>  201
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://expressjs.com/en/5x/api.html"}'
+
+# 6. POST /api/links — 409 (alias зайнятий)  =>  409
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.org/", "alias": "pg-docs"}'
+
+# 7. POST /api/links — 400 (передано не адресу)  =>  400
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "просто текст"}'
+
+# 8. POST /api/links — 400 (схема javascript:)  =>  400
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "javascript:alert(1)"}'
+
+# 9. POST /api/links — 400 (alias не відповідає формату)  =>  400
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.org/", "alias": "a b!"}'
+
+# 10. POST /api/links — 400 (зарезервований alias)  =>  400
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.org/", "alias": "api-docs"}'
+
+# 11. POST /api/links — 400 (спроба передати поле сервера clicks)  =>  400
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.org/", "clicks": 1000}'
+
+# 12. POST /api/links — 400 (некоректний JSON)  =>  400
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": '
+
+# 13. POST /api/links — 400 (посилання на сам сервіс)  =>  400
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "http://localhost:8080/pg-docs"}'
+
+# 14. GET /api/links — 200  =>  200
+curl -X 'GET' \
+  'http://localhost:8080/api/links?limit=10&offset=0' \
+  -H 'accept: */*'
+
+# 15. GET /api/links/{code} — 200  =>  200
+curl -X 'GET' \
+  'http://localhost:8080/api/links/pg-docs' \
+  -H 'accept: */*'
+
+# 16. GET /api/links/{code} — 404  =>  404
+curl -X 'GET' \
+  'http://localhost:8080/api/links/nope123' \
+  -H 'accept: */*'
+
+# 17. GET /{code} — 302 у Swagger UI  =>  Failed to fetch (браузер пішов за 302 на інший домен; див. нижче curl -i)
+curl -X 'GET' \
+  'http://localhost:8080/pg-docs' \
+  -H 'accept: */*'
+
+# 18. GET /{code} — 404  =>  404
+curl -X 'GET' \
+  'http://localhost:8080/nope123' \
+  -H 'accept: */*'
+
+# 19. GET /api/links/{code} — 200, лічильник переходів збільшився  =>  200
+curl -X 'GET' \
+  'http://localhost:8080/api/links/pg-docs' \
+  -H 'accept: */*'
+
+# 20. PATCH /api/links/{code} — 200  =>  200
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/pg-docs' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://www.postgresql.org/docs/17/index.html"}'
+
+# 21. PATCH /api/links/{code} — 400 (не адреса)  =>  400
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/pg-docs' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "ftp://files.example.org"}'
+
+# 22. PATCH /api/links/{code} — 400 (спроба змінити code)  =>  400
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/pg-docs' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.org/", "code": "new-code"}'
+
+# 23. PATCH /api/links/{code} — 404  =>  404
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/nope123' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.org/"}'
+
+# 24. DELETE /api/links/{code} — 204  =>  204
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/node-docs' \
+  -H 'accept: */*'
+
+# 25. DELETE /api/links/{code} — 404 (повторне видалення)  =>  404
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/node-docs' \
+  -H 'accept: */*'
+
+# 26. GET /health — 503 (база зупинена)  =>  503
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: */*'
+
+# 27. GET /api/links — 500 (default, база зупинена)  =>  500
+curl -X 'GET' \
+  'http://localhost:8080/api/links?limit=10&offset=0' \
+  -H 'accept: */*'
+
+# --- Перевірки, які неможливо виконати в Swagger UI ---
+
+# 302: fetch у браузері автоматично йде за перенаправленням, тому код 302 видно лише в curl
+curl -i http://localhost:8080/pg-docs   # => 302 Found, Location: https://www.postgresql.org/docs/17/index.html
+curl -I http://localhost:8080/pg-docs   # => 302 (HEAD не збільшує лічильник)
+
+# 400 для GET /api/links: Swagger UI сам блокує limit=500 (перевірка minimum/maximum зі специфікації)
+curl -i 'http://localhost:8080/api/links?limit=500'   # => 400 VALIDATION_ERROR
+curl -i 'http://localhost:8080/api/links?offset=-1'   # => 400 VALIDATION_ERROR
+
+# 400 без заголовка Content-Type: application/json (req.body === undefined)
+curl -i -X POST http://localhost:8080/api/links -d '{"url":"https://example.org"}'   # => 400 VALIDATION_ERROR
