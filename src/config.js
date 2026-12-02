@@ -12,18 +12,20 @@ function required(name) {
   return value;
 }
 
+// Порт усередині контейнера; назовні його «прокидає» compose (NODE_DOCKER_PORT)
 const port = Number(process.env.PORT || 8080);
 
 module.exports = {
   port,
   // Без кінцевої "/", щоб коротка адреса мала вигляд BASE_URL + "/" + code
   baseUrl: (process.env.BASE_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
+  // Параметри підключення pg-promise — як у лекції «Docker і бази даних у Node.js»
   db: {
     host: process.env.DB_HOST || 'localhost',
     port: Number(process.env.DB_PORT || 5432),
-    database: required('POSTGRES_DB'),
-    user: required('POSTGRES_USER'),
-    password: required('POSTGRES_PASSWORD'),
+    database: required('DB_NAME'),
+    user: required('DB_USER'),
+    password: required('DB_PASSWORD'),
     // Не чекати на недоступну базу довше 3 с — інакше health check зависає
     connectionTimeoutMillis: 3000,
   },

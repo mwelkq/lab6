@@ -17,7 +17,7 @@
 git clone https://github.com/mwelkq/lab6.git
 cd lab6
 cp .env.sample .env          # у PowerShell: Copy-Item .env.sample .env
-# відредагуйте .env: задайте власний POSTGRES_PASSWORD
+# відредагуйте .env: задайте власний DB_PASSWORD
 docker compose up --build
 ```
 
