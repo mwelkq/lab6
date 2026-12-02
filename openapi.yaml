@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: URL Shortener API
-  version: 1.0.0
+  version: 1.1.0
   summary: Сервіс скорочення посилань (лабораторна робота 6)
   description: |
     Сервіс перетворює довгу адресу на коротку, наприклад `http://localhost:8080/aB3xK9p`.
@@ -21,6 +21,12 @@ info:
     Слова `api`, `api-docs`, `health`, `docs` зарезервовані.
 
     **Помилки** усіх операцій мають однакову структуру — схема `Error`.
+
+    **Непідтримуваний метод.** Запит до наявного шляху з методом, якого немає в цій
+    специфікації (наприклад, `DELETE /api/links` чи `PUT /api/links/{code}`), отримує
+    `405 Method Not Allowed` із заголовком `Allow` — переліком дозволених методів —
+    і тілом `Error` з кодом `METHOD_NOT_ALLOWED`. Це не окрема операція API, тому
+    в `paths` вона не описується.
   contact:
     name: Марта Руминська
     url: https://github.com/mwelkq/lab6
@@ -387,6 +393,7 @@ components:
             - INVALID_JSON
             - ALIAS_TAKEN
             - NOT_FOUND
+            - METHOD_NOT_ALLOWED
             - INTERNAL_ERROR
           example: VALIDATION_ERROR
         message:
