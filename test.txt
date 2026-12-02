@@ -182,3 +182,10 @@ curl -i 'http://localhost:8080/api/links?offset=-1'   # => 400 VALIDATION_ERROR
 
 # 400 без заголовка Content-Type: application/json (req.body === undefined)
 curl -i -X POST http://localhost:8080/api/links -d '{"url":"https://example.org"}'   # => 400 VALIDATION_ERROR
+
+# 405 Method Not Allowed + заголовок Allow (описано в info.description специфікації;
+# Swagger UI таких запитів не надсилає: цих методів немає серед операцій)
+curl -i -X DELETE http://localhost:8080/api/links          # => 405, Allow: GET, HEAD, POST
+curl -i -X PUT http://localhost:8080/api/links/pg-docs     # => 405, Allow: GET, HEAD, PATCH, DELETE
+curl -i -X POST http://localhost:8080/pg-docs              # => 405, Allow: GET, HEAD
+curl -i -X POST http://localhost:8080/health               # => 405, Allow: GET, HEAD
